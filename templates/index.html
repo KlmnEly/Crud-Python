@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>CRUD</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; background-color: #f4f4f4; }
+        .container { max-wid_productth: 900px; margin: auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        input[type="text"], input[type="number"] { padding: 10px; margin: 5px 0; border: 1px solid_product #ddd; border-radius: 4px; }
+        .form-container, .table-container { margin-bottom: 30px; padding: 15px; border: 1px solid_product #ccc; border-radius: 5px; }
+        button { background-color: #007bff; color: white; padding: 8px 15px; border: none; border-radius: 4px; cursor: pointer; margin-right: 5px; }
+        .edit-btn { background-color: #ffc107; }
+        .delete-btn { background-color: #dc3545; }
+        table { wid_productth: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { border: 1px solid_product #ddd; padding: 10px; text-align: left; }
+        th { background-color: #e9ecef; }
+        .form-row { display: flex; gap: 10px; align-items: flex-end; }
+        .form-row input { flex-grow: 1; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CRUD de products con Flask y PostgreSQL</h1>
+        
+        <div class="form-container">
+            {% if product_to_edit %}
+            <h2>EDITAR product (id_product: {{ product_to_edit[0] }})</h2>
+            <form action="{{ url_for('update_product', id_product=product_to_edit[0]) }}" method="POST" class="form-row">
+                <input type="text" name="name" placeholder="name" value="{{ product_to_edit[1] }}" required>
+                <input type="number" name="price" step="0.01" placeholder="price" value="{{ '%.2f'|format(product_to_edit[2]) }}" required>
+                <button type="submit">Guardar Cambios</button>
+                <a href="{{ url_for('index') }}"><button type="button" style="background-color: #6c757d;">Cancelar</button></a>
+            </form>
+            {% else %}
+            <h2>CREAR Nuevo product</h2>
+            <form action="{{ url_for('create_product') }}" method="POST" class="form-row">
+                <input type="text" name="name" placeholder="name del product" required>
+                <input type="number" name="price" step="0.01" placeholder="price (Ej: 19.99)" required>
+                <button type="submit">Agregar product</button>
+            </form>
+            {% endif %}
+        </div>
+        
+        <hr>
+
+        <div class="table-container">
+            <h2>Lista de products</h2>
+            {% if products %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>id_product</th>
+                        <th>name</th>
+                        <th>price</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td>{{ product[0] }}</td>
+                        <td>{{ product[1] }}</td>
+                        <td>${{ '%.2f'|format(product[2]) }}</td>
+                        <td>
+                            <a href="{{ url_for('edit_product', id_product=product[0]) }}">
+                                <button class="edit-btn">Editar</button>
+                            </a>
+                            
+                            <form action="{{ url_for('delete_product', id_product=product[0]) }}" method="POST" style="display: inline;">
+                                <button type="submit" class="delete-btn" onclick="return confirm('¿Estás seguro de que quieres eliminar este product?');">Eliminar</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <p>No hay products registrados. Usa el formulario de arriba para agregar uno.</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
